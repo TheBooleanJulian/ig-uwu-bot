@@ -1,6 +1,6 @@
 # ig-uwu-bot
 
-Watches your own `xymiku.39` Instagram account and auto-posts to Telegram
+Watches your own Instagram account and auto-posts to Telegram
 whenever a new post goes up: cover image, caption snippet, link, and a
 friendly uwu CTA.
 
@@ -51,7 +51,7 @@ that's fine, the bot just logs "no token yet" and waits.
    `SETUP_SECRET` you make up yourself.
 2. Once it's running, visit:
    `https://your-app.zeabur.app/oauth/start?key=<your SETUP_SECRET>`
-3. Log in with the `xymiku.39` account when prompted, approve access.
+3. Log in with your Instagram account when prompted, approve access.
 4. You'll land on a page that says "✅ connected!" — that's it. The token
    is now stored in SQLite and refreshes itself from then on.
 

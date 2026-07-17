@@ -52,6 +52,8 @@ INSTAGRAM_REDIRECT_URI = os.environ["INSTAGRAM_REDIRECT_URI"]
 # stranger who finds your public URL can't hijack the connect flow
 SETUP_SECRET = os.environ["SETUP_SECRET"]
 
+IG_HANDLE = os.environ.get("IG_HANDLE", "your_ig_handle")
+
 POLL_INTERVAL_SECONDS = int(os.environ.get("POLL_INTERVAL_SECONDS", "900"))  # 15 min
 TOKEN_REFRESH_AFTER_SECONDS = int(os.environ.get("TOKEN_REFRESH_AFTER_SECONDS", str(5 * 86400)))  # every 5 days
 DB_PATH = os.environ.get("DB_PATH", "bot_state.db")
@@ -180,7 +182,7 @@ def build_caption(media: dict) -> str:
 
     permalink = media["permalink"]
 
-    lines = ["🎀✨ new post from xymiku.39 just landed, uwu~ ✨🎀", ""]
+    lines = [f"🎀✨ new post from {IG_HANDLE} just landed, uwu~ ✨🎀", ""]
     if preview:
         lines.append(preview)
         lines.append("")
