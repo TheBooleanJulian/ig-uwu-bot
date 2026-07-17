@@ -1,76 +1,111 @@
+<div align="center">
+
 # ig-uwu-bot
 
-Watches your own Instagram account and auto-posts to Telegram
-whenever a new post goes up: cover image, caption snippet, link, and a
-friendly uwu CTA.
+**Watches your Instagram account and auto-announces new posts to Telegram — no scraping, no stored password, no ban risk.**
 
-**No scraping, no stored password, no ban risk.** Since you own the
-account, this uses Meta's official *Instagram API with Instagram Login*
-(the same mechanism legit feed-embed/scheduling tools use) — it's just a
-normal OAuth-authorized app reading your own account's media list.
+![Python](https://img.shields.io/badge/-Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/-FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/-SQLite-003B57?logo=sqlite&logoColor=white)
+![Zeabur](https://img.shields.io/badge/-Zeabur-6C5CE7)
+![License](https://img.shields.io/badge/license-MIT-00D4C8.svg)
 
-## How it works
+</div>
 
-- `main.py` is a FastAPI app with a background asyncio poll loop.
-- Every `POLL_INTERVAL_SECONDS` (default 15 min) it calls
-  `GET graph.instagram.com/me/media` and compares the newest post's id to
-  the last-seen one in SQLite.
-- New post → sends the cover image + caption preview + permalink + CTA to
-  Telegram via `bot.send_photo`. First run just baselines (won't blast
-  your whole back-catalog into the chat).
-- There's no official "new post" webhook — Meta's own guidance for this
-  use case is polling the media list, so that's what this does, well
-  within the ~200 calls/hour rate limit at a 15 min interval.
-- Access token refreshes itself automatically every
-  `TOKEN_REFRESH_AFTER_SECONDS` (default 5 days) — long-lived tokens last
-  ~60 days and are refreshable, so as long as the bot keeps running you
-  never have to re-auth manually.
+---
 
-## One-time setup
+## What it does
 
-### 1. Convert the IG account to Professional
-Instagram app → Settings → Account type and tools → Switch to
-Professional Account → **Creator** is enough, you do **not** need a linked
-Facebook Page for this flow.
+ig-uwu-bot uses Meta's official *Instagram API with Instagram Login* — the same OAuth mechanism used by legitimate scheduling tools — to watch your own Instagram account for new posts. Whenever one appears, it sends the cover image, a caption preview, the permalink, and a friendly uwu-flavoured CTA to a Telegram chat. Because there's no official new-post webhook, it polls `GET /me/media` every 15 minutes, well inside Meta's rate limits. The access token refreshes itself automatically, so once you complete the one-time OAuth flow you never have to re-authenticate manually.
 
-### 2. Create a Meta App
-- Go to [developers.facebook.com](https://developers.facebook.com/apps) →
-  Create App → choose a type that lets you add the **Instagram** product
-  (Business Login for Instagram).
-- Add the **Instagram** product to the app.
-- Under its settings, add a redirect URI — this must exactly match
-  `INSTAGRAM_REDIRECT_URI` in your `.env`, e.g.
-  `https://your-app.zeabur.app/oauth/callback`.
-- Copy the **Instagram App ID** and **App Secret** into `.env`.
+## Features
 
-### 3. Deploy first, connect second
-Deploy to Zeabur (or run locally with a tunnel) *before* you have a token —
-that's fine, the bot just logs "no token yet" and waits.
+- Detects new Instagram posts by diffing the latest media ID against a SQLite state store
+- Sends cover image + caption snippet + permalink + CTA to Telegram via `bot.send_photo`
+- Baselines on first run — won't flood the chat with your entire back-catalog
+- Self-refreshing long-lived OAuth token (refreshes every 5 days by default, tokens last ~60 days)
+- Secret-gated `/oauth/start` endpoint so only you can trigger the connect flow on a public URL
+- Single `main.py` — FastAPI app + background asyncio poll loop in one file
 
-1. Set all the env vars from `.env.example`, including a random
-   `SETUP_SECRET` you make up yourself.
-2. Once it's running, visit:
-   `https://your-app.zeabur.app/oauth/start?key=<your SETUP_SECRET>`
-3. Log in with your Instagram account when prompted, approve access.
-4. You'll land on a page that says "✅ connected!" — that's it. The token
-   is now stored in SQLite and refreshes itself from then on.
+## Tech Stack
 
-### 4. Persistent volume
-Attach a persistent volume at the working directory on Zeabur so
-`bot_state.db` (which holds the token + last-seen post) survives
-redeploys. Without it you'd have to redo step 3 after every deploy.
+| Layer | Choice |
+|---|---|
+| Backend | FastAPI + SQLite |
+| Bot | python-telegram-bot (polling) |
+| Hosting | Zeabur (push to master triggers deploy) |
 
-## Tuning the vibe
+## Quick Start
 
-Wording lives in `build_caption()` in `main.py` — adjust emoji/tone or the
-CTA line there.
+```bash
+git clone https://github.com/TheBooleanJulian/ig-uwu-bot
+cd ig-uwu-bot
+pip install -r requirements.txt
+cp .env.example .env
+# fill in .env, then:
+python main.py
+```
 
-## Notes
+Once the app is running, complete the one-time OAuth flow:
 
-- `instagram_business_basic` scope only grants read access to *your own*
-  account's profile + media — it can't touch anyone else's account, and
-  publishing/DM scopes aren't requested at all.
-- If Meta ever adds a genuine "new post" webhook for this product, this
-  could be simplified to push-based delivery instead of polling — worth
-  checking their changelog occasionally, but polling every 15 min is
-  cheap and reliable in the meantime.
+```
+https://<your-domain>/oauth/start?key=<SETUP_SECRET>
+```
+
+Log in with your Instagram account, approve access, and you'll see ✅ connected! The token is stored in SQLite and refreshes itself from then on.
+
+## Configuration
+
+| Variable | Required | Description |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | ✅ | Bot token from @BotFather |
+| `TELEGRAM_CHAT_ID` | ✅ | Chat/channel ID to post announcements to |
+| `INSTAGRAM_APP_ID` | ✅ | Instagram App ID from Meta Developer dashboard |
+| `INSTAGRAM_APP_SECRET` | ✅ | Instagram App Secret from Meta Developer dashboard |
+| `INSTAGRAM_REDIRECT_URI` | ✅ | OAuth callback URI registered on the Meta App (e.g. `https://your-app.zeabur.app/oauth/callback`) |
+| `SETUP_SECRET` | ✅ | Random string required as `?key=` on `/oauth/start` to protect the connect flow |
+| `IG_HANDLE` | ✅ | Your Instagram handle (used in announcement messages) |
+| `POLL_INTERVAL_SECONDS` | — | How often to check for new posts (default: `900`, i.e. 15 min) |
+| `TOKEN_REFRESH_AFTER_SECONDS` | — | How often to refresh the long-lived token (default: `432000`, i.e. 5 days) |
+| `DB_PATH` | — | Path to the SQLite state file (default: `bot_state.db`) |
+| `CAPTION_PREVIEW_CHARS` | — | Max characters of caption to include in the Telegram message (default: `180`) |
+
+## Project Structure
+
+```
+ig-uwu-bot/
+|-- main.py
+|-- requirements.txt
+|-- .env.example
+`-- .gitignore
+```
+
+## Deployment
+
+Deployed on Zeabur. Push to `master` triggers deploy.
+
+> **Important:** attach a persistent volume at the working directory on Zeabur so `bot_state.db` survives redeploys. Without it the OAuth token and last-seen post ID are lost on every deploy, requiring you to redo the `/oauth/start` flow each time.
+
+## Status / Roadmap
+
+- [x] OAuth connect flow with secret-gated endpoint
+- [x] Polling loop with SQLite state diffing
+- [x] Telegram photo announcements with caption preview + permalink
+- [x] Automatic token refresh
+- [x] `IG_HANDLE` moved to env var
+- [ ] Configurable message template via env var (currently requires editing `build_caption()` directly)
+- [ ] Watch for when Meta adds a genuine new-post webhook and switch to push-based delivery
+
+## Changelog
+
+- **2026-07-17** — Initial release: full Instagram-to-Telegram cross-poster with OAuth flow, poll loop, SQLite state store, and auto token refresh. `IG_HANDLE` extracted to env var in the same session.
+
+## License
+
+MIT
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://github.com/TheBooleanJulian">@TheBooleanJulian</a></sub>
+</div>
