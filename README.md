@@ -8,7 +8,7 @@
 ![FastAPI](https://img.shields.io/badge/-FastAPI-009688?logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Zeabur](https://img.shields.io/badge/-Zeabur-6C5CE7)
-![License](https://img.shields.io/badge/license-MIT-00D4C8.svg)
+![License](https://img.shields.io/badge/license-AGPLv3%20%2B%20Commercial-00D4C8.svg)
 
 </div>
 
@@ -34,6 +34,10 @@ ig-uwu-bot uses Meta's official *Instagram API with Instagram Login* — the sam
 | Backend | FastAPI + SQLite |
 | Bot | python-telegram-bot (polling) |
 | Hosting | Zeabur (push to master triggers deploy) |
+
+## Screenshots
+
+_Screenshots coming soon._
 
 ## Quick Start
 
@@ -102,7 +106,10 @@ Deployed on Zeabur. Push to `master` triggers deploy.
 
 ## License
 
-MIT
+This project is dual licensed.
+
+- Community Edition — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
+- Commercial License — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
 ---
 
