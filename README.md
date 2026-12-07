@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/assets/hero.png" alt="IG UwU Bot: Watches your Instagram account and auto-announces new posts to Telegram — no scraping, no stored password, no ban risk" width="100%"></p>
+
 <div align="center">
 
 # ig-uwu-bot
@@ -104,12 +106,14 @@ Deployed on Zeabur. Push to `master` triggers deploy.
 
 - **2026-07-17** — Initial release: full Instagram-to-Telegram cross-poster with OAuth flow, poll loop, SQLite state store, and auto token refresh. `IG_HANDLE` extracted to env var in the same session.
 
+<!-- tbj:license:start · managed by tbj-brand — edits inside are overwritten -->
 ## License
 
 This project is dual licensed.
 
-- Community Edition — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
-- Commercial License — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Community Edition** — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
+- **Commercial License** — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+<!-- tbj:license:end -->
 
 ---
 
