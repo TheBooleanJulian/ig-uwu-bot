@@ -1,0 +1,30 @@
+{
+  // ig-uwu-bot on Cloudflare Workers (Cron Trigger + Supabase via Hyperdrive).
+  // Data: schema ig_uwu_bot in the shared Supabase project (TheBooleanJulian/thebooleanjulian-db). The Hyperdrive config
+  // "ig-uwu-bot-db" logs in as ig_uwu_bot_app, which can only touch that schema.
+  // Secrets: BOT_TOKEN, TELEGRAM_CHAT_ID, INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET, SETUP_SECRET.
+  // Going live (README "Deployment"): put the Hyperdrive id in and uncomment `hyperdrive` + `routes`, set the secrets
+  // and vars, deploy, add the new redirect URI to the Meta app, then visit /oauth/start once.
+  "name": "ig-uwu-bot",
+  "account_id": "c580c4403524273d1bece674117472dd",
+  "main": "worker.js",
+  // Workers Builds / the bot-core fan-out track bot-core @main; the fan-out sets BOT_CORE_SHA and installs that commit itself.
+  "build": {
+    "command": "node -e \"process.env.BOT_CORE_SHA || require('child_process').execSync('npm install --no-save --no-audit --no-fund github:TheBooleanJulian/thebooleanjulian-bot-core#main', { stdio: 'inherit' })\""
+  },
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "BOT_NAME": "ig-uwu-bot",
+    "IG_HANDLE": "your_ig_handle",
+    "INSTAGRAM_REDIRECT_URI": "https://ig-uwu-bot.thebooleanjulian.dev/oauth/callback",
+    "TOKEN_REFRESH_AFTER_SECONDS": "432000",
+    "CAPTION_PREVIEW_CHARS": "180"
+  },
+  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<ig-uwu-bot-db id from thebooleanjulian-db/scripts/provision.mjs>" }],
+  "triggers": { "crons": ["*/15 * * * *"] }, // was POLL_INTERVAL_SECONDS=900
+  // "routes": [{ "pattern": "ig-uwu-bot.thebooleanjulian.dev", "custom_domain": true }],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "observability": { "enabled": true }
+}
