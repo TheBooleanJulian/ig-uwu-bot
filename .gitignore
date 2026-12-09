@@ -1,7 +1,7 @@
-__pycache__/
-*.pyc
 .env
-bot_state.db
-.venv/
-venv/
-*.egg-info/
+.dev.vars
+node_modules/
+.wrangler/
+.claude/
+*.log
+desktop.ini
