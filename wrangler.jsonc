@@ -22,9 +22,9 @@
     "TOKEN_REFRESH_AFTER_SECONDS": "432000",
     "CAPTION_PREVIEW_CHARS": "180"
   },
-  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<ig-uwu-bot-db id from thebooleanjulian-db/scripts/provision.mjs>" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "709f0441c4d440108649fe13a80a27b5" }],
   "triggers": { "crons": ["*/15 * * * *"] }, // was POLL_INTERVAL_SECONDS=900
-  // "routes": [{ "pattern": "ig-uwu-bot.thebooleanjulian.dev", "custom_domain": true }],
+  "routes": [{ "pattern": "ig-uwu-bot.thebooleanjulian.dev", "custom_domain": true }],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true }
 }
