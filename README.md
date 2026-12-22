@@ -37,7 +37,9 @@ ig-uwu-bot uses Meta's official *Instagram API with Instagram Login* — the sam
 
 ## Screenshots
 
-_Screenshots coming soon._
+Demo chat with sample data, drawn from the bot's own message code. It is not a capture of a real Telegram conversation.
+
+![Demo chat: announcement of a new Instagram post with its cover picture and link](docs/screenshots/demo-chat.png)
 
 ## Quick Start
 
